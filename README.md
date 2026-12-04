@@ -1,138 +1,151 @@
 # CHROMIFY
 
-CHROMIFY is a lightweight machine learning project that turns grayscale face portraits into plausible color versions. The initial goal is to work with passport-style portraits, build a strong preprocessing pipeline, and prepare a clean dataset structure for future experiments.
+CHROMIFY is an academic, experimental machine-learning project exploring
+automatic colorization of grayscale portrait photographs. It compares
+classical and neural approaches and includes a local web playground for
+trying available models.
 
-## Objective
+> **Colorization is an interpretation, not historical recovery.** The model
+> estimates plausible colors; a grayscale image does not contain enough
+> information to establish its original colors with certainty.
 
-The project aims to estimate the color information missing from grayscale portrait images. We will focus on:
+## How it works
 
-- Face-only portraits
-- 128 x 160 images
-- CelebA dataset preparation
-- CIELAB color space modeling
-- A small benchmark of classical and neural approaches
+1. Select a portrait and crop it to a consistent 4:5 frame in the browser.
+2. The backend resizes the crop to 128 × 160 and converts it to CIELAB using
+   the repository's shared preprocessing utilities.
+3. The selected model receives the Lightness (L) channel and predicts the
+   missing chroma (a and b) channels.
+4. The predicted chroma is combined with the original Lightness to reconstruct
+   the color image.
 
-## Planned ML approaches
+The playground displays the original, grayscale input, and colorized result,
+with a comparison slider and PNG download.
 
-1. Random Forest Regression baseline
-2. A basic CNN
-3. A lightweight U-Net
+## Models
 
-Dataset preparation and the corrected Random Forest and CNN baselines are
-complete. Furqan's U-Net implementation and a local checkpoint are in progress;
-the U-Net still needs a reproducible run and final evaluation. See
-[`PROJECT_CONTEXT_REPORT.md`](PROJECT_CONTEXT_REPORT.md) for the full handoff,
-current status, and staged experiment plan.
+| Model | Description | Playground role |
+|---|---|---|
+| Random Forest | Traditional model using local grayscale neighborhoods. | Available when its local checkpoint is present. |
+| CNN | Lightweight convolutional network for chroma prediction. | Available when its local checkpoint is present. |
+| U-Net | Skip-connected neural network. | Baseline and default model. |
+| Weighted U-Net | Experimental U-Net variation with a chroma-weighted objective. | Clearly marked experimental. |
 
-## Project structure
+Model availability is determined at runtime from local checkpoints; the API
+reports unavailable models rather than assuming their weights are installed.
+Checkpoints are not stored in Git. The backend loads only the selected model
+when first requested, reuses it for subsequent requests, and unloads it when a
+different model is selected to limit CPU memory use.
 
-- `data/`: local-only dataset files; see [`data/README.md`](data/README.md)
-- `src/`: preprocessing, dataset, model, and training source code
-- `src/models/baselines/`: classical and initial baseline implementations
-- `src/models/unet_furqan/`: U-Net implementation owned by Furqan
-- `src/models/resnet_kazi/`: ResNet implementation owned by Kazi
-- `src/models/autoencoder_yasir/`: autoencoder implementation owned by Yasir
-- `src/models/mobilenetv2_huzaifa/`: MobileNetV2 implementation owned by Huzaifa
-- `src/training/`: matching architecture-first training workflows
-- `checkpoints/`: local-only trained model files
-- `results/`: local-only predictions, plots, and metrics
-- `notebooks/`: exploratory notebooks
-- `app/`: application-oriented notes or future UI code
+## Run the playground locally
 
-Architecture names come first in model, training, checkpoint, and result
-directory names. Existing baseline modules remain in place to avoid unnecessary
-changes; new implementations should use the architecture-first directories.
+The backend uses the project's existing Python ML packages and runs inference
+on CPU. Start it and the frontend in separate terminals.
 
-## Installation
+### 1. Install backend dependencies
 
-From the project root, create a virtual environment and install the required packages:
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-On Windows PowerShell:
+For an existing environment that already has the project ML dependencies,
+install only the backend packages:
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+python -m pip install fastapi==0.128.1 uvicorn==0.55.0 python-multipart==0.0.34
 ```
 
-## Dataset placement
+This avoids replacing existing PyTorch packages. `requirements.txt` lists the
+broader ML and backend dependencies for a fresh environment. In a new,
+isolated environment, first select a Python/PyTorch combination compatible
+with your system, then install the requirements:
 
-Place your dataset images inside the folder below before running preprocessing:
-
-```text
-CHROMIFY/data/raw/
+```powershell
+python -m pip install -r requirements.txt
 ```
 
-The raw dataset should remain untouched. The preprocessing pipeline copies and
-processes the images into `data/processed/` without modifying the originals.
-Dataset files are intentionally excluded from Git; see [`data/README.md`](data/README.md).
+### 2. Start the backend
 
-## Run preprocessing
+From the repository root:
 
-From the project root:
+```powershell
+python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
 
-```bash
+The API listens locally at `http://127.0.0.1:8000`.
+
+### 3. Start the frontend
+
+In another terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://127.0.0.1:5173/`. The frontend defaults to the backend URL above.
+To change it, copy `frontend/.env.example` to `frontend/.env` and set
+`VITE_API_BASE_URL` to the backend's base URL.
+
+## API
+
+- `GET /api/health` — backend status, CPU device, and active/default model.
+- `GET /api/models` — model metadata, runtime availability, and default model.
+- `POST /api/colorize` — multipart form with `file` and optional `model_id`
+  (defaults to `unet`).
+
+Colorization accepts JPG, JPEG, PNG, and WebP uploads up to 10 MB. The success
+response includes base64 PNGs for the grayscale and colorized images, selected
+model metadata, processing duration, output dimensions, and input dimensions.
+For direct API calls, crop the image to 4:5 first; the Playground does this
+before submitting the image.
+
+## Dataset and model development
+
+Datasets, split files, checkpoints, and generated results are local-only and
+excluded from Git. Follow [`data/README.md`](data/README.md) for approved
+dataset placement and split requirements; do not regenerate or commit the
+shared split files.
+
+With the required local data installed, preprocess images from the repository
+root:
+
+```powershell
 python src/preprocess.py
 ```
 
-This script reads images recursively from `data/raw/`, crops them to a 4:5 portrait aspect ratio, resizes them to 128 x 160, converts them to grayscale and LAB, and saves the results under `data/processed/`.
+This creates 4:5 portrait images at 128 × 160 and derives their grayscale
+Lightness and LAB representations. Training and evaluation workflows are in
+`src/training/`; the U-Net-specific instructions are in
+[`src/training/unet_furqan/README.md`](src/training/unet_furqan/README.md).
+Detailed project context and experiment notes are in
+[`PROJECT_CONTEXT_REPORT.md`](PROJECT_CONTEXT_REPORT.md).
 
-## Development status
+## Checks
 
-The dataset pipeline and corrected baseline experiments are complete. The
-lightweight U-Net is now under development; its final metrics have not yet been
-verified. Additional architecture-specific experiments are future work.
+Backend API tests use synthetic images and mocked or lightweight predictors:
 
-## Random Forest baseline
-
-The first baseline is implemented with a multi-output `RandomForestRegressor`.
-It samples local 5 x 5 grayscale neighborhoods from `train.txt`, predicts the
-normalized LAB a and b channels, evaluates on `val.txt` and `test.txt`, and
-saves its checkpoint under `checkpoints/`.
-
-Run it from the project root:
-
-```bash
-python -m src.training.train_random_forest
+```powershell
+python -m pip install pytest httpx
+python -m pytest backend/tests -v
 ```
 
-## Corrected baselines complete
+Frontend checks:
 
-The corrected baselines use the CIELAB L channel as input and predict the
-normalized a and b channels. Both models were trained on the identity-disjoint
-5,000-image dataset with 4,000 training, 500 validation, and 500 test images.
+```powershell
+cd frontend
+npm run lint
+npm run build
+```
 
-Corrected Random Forest test results:
+## Project layout
 
-- MAE: `0.04289`
-- PSNR: `24.946 dB`
-- SSIM: `0.92237`
-
-Corrected CNN test results:
-
-- MAE: `0.04281`
-- PSNR: `24.962 dB`
-- SSIM: `0.93518`
-
-Test chroma diagnostics:
-
-| Statistic | Ground truth | Random Forest | CNN |
-|---|---:|---:|---:|
-| a standard deviation | 10.807 | 4.995 | 4.432 |
-| b standard deviation | 14.608 | 6.933 | 6.392 |
-| Mean chroma | 16.568 | 12.836 | 11.677 |
-| Near-neutral pixels | 25.497% | 23.756% | 27.409% |
-| Chroma above 40 | 5.868% | 0.00005% | 0% |
-
-The metrics improved after correcting the input convention, but both baselines
-still produce conservative chroma distributions. The U-Net experiment should
-address the limited spatial context before changing the loss function.
-
-
-
+```text
+backend/                 FastAPI endpoints, preprocessing adapters, model registry, tests
+frontend/                React + TypeScript + Vite playground
+src/preprocessing/       Shared image and CIELAB utilities
+src/models/              Random Forest, CNN, and U-Net model definitions
+src/training/            Training and evaluation workflows
+data/                    Local dataset instructions; image data is not committed
+checkpoints/             Local model weights; checkpoints are not committed
+results/                 Local predictions and experiment outputs
+notebooks/               Exploratory notebooks
+app/                     Application notes
+```
