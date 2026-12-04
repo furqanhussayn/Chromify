@@ -8,3 +8,6 @@ scikit-image
 torch
 torchvision
 tqdm
+fastapi==0.128.1
+uvicorn==0.55.0
+python-multipart==0.0.34

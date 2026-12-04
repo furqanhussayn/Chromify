@@ -237,9 +237,11 @@ class ColorizationDataset(Dataset):
         grayscale_dir: PathLike = GRAYSCALE_DIR,
         lab_dir: PathLike = LAB_DIR,
         image_names: Optional[Sequence[str]] = None,
+        horizontal_flip: bool = False,
     ) -> None:
         self.grayscale_dir = Path(grayscale_dir)
         self.lab_dir = Path(lab_dir)
+        self.horizontal_flip = horizontal_flip
 
         if image_names is None:
             self.image_names = self._find_matching_image_names()
@@ -299,5 +301,9 @@ class ColorizationDataset(Dataset):
         # Target: LAB a and b channels; normalized according to the project convention.
         normalized_lab = normalize_lab_channels(lab)
         target_tensor = normalized_lab[..., 1:3].transpose(2, 0, 1).astype(np.float32)
+
+        if self.horizontal_flip and torch.rand(1).item() < 0.5:
+            input_tensor = np.flip(input_tensor, axis=2).copy()
+            target_tensor = np.flip(target_tensor, axis=2).copy()
 
         return torch.from_numpy(input_tensor), torch.from_numpy(target_tensor)

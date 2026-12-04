@@ -1,5 +1,8 @@
 # App
 
-This directory is reserved for application-facing code or interfaces related to CHROMIFY.
+This directory contains application-facing documentation for CHROMIFY.
 
-The project is currently in the dataset preparation stage, so the app layer is a placeholder for future integration work.
+The FastAPI backend implementation is in `backend/`. It exposes health, model
+discovery, and image colorization endpoints and reuses the repository's existing
+LAB preprocessing and model implementations. See `backend/README.md` for setup
+and run commands.

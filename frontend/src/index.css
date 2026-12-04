@@ -1,0 +1,24 @@
+:root {
+  font-family: "Times New Roman", Times, serif;
+  color: #171717;
+  background: #f5f2ea;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --paper: #f5f2ea;
+  --ink: #171717;
+  --grey: #77736d;
+  --rule: #b9b5ac;
+  --red: #b52b32;
+  --blue: #315c85;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-width: 320px; background: var(--paper); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }

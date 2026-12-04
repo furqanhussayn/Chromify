@@ -18,10 +18,11 @@ The project aims to estimate the color information missing from grayscale portra
 2. A basic CNN
 3. A lightweight U-Net
 
-The current work includes dataset preparation, preprocessing, and completed
-corrected Random Forest and CNN baseline experiments. Additional architecture
-implementations are organized under the architecture-first directories described
-above.
+Dataset preparation and the corrected Random Forest and CNN baselines are
+complete. Furqan's U-Net implementation and a local checkpoint are in progress;
+the U-Net still needs a reproducible run and final evaluation. See
+[`PROJECT_CONTEXT_REPORT.md`](PROJECT_CONTEXT_REPORT.md) for the full handoff,
+current status, and staged experiment plan.
 
 ## Project structure
 
@@ -84,9 +85,9 @@ This script reads images recursively from `data/raw/`, crops them to a 4:5 portr
 
 ## Development status
 
-The dataset pipeline and corrected baseline experiments are complete. The next
-planned architecture is a lightweight U-Net, followed by additional
-architecture-specific experiments.
+The dataset pipeline and corrected baseline experiments are complete. The
+lightweight U-Net is now under development; its final metrics have not yet been
+verified. Additional architecture-specific experiments are future work.
 
 ## Random Forest baseline
 
