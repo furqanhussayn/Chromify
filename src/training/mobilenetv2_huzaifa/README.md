@@ -15,6 +15,13 @@ not contain this experiment's selection and split assignments. Follow
 4,000 / 500 / 500. `--data-dir PATH` can point to another local copy with the
 same structure. No command here generates or modifies splits.
 
+The original approved records were also found in upstream Git history at
+`63abf778e6ff401194daa7a6e236953812cccedf`, before their removal from tracking.
+Archived split membership matches the 5,000-row selection manifest and the
+documented 4,000/500/500 identity-disjoint experiment. They may be recovered
+locally as exact bytes, but must not be added back to Git. Match downloaded
+raw image SHA256 values to that manifest before preprocessing.
+
 Preflight rejects duplicates, filename overlap, identity overlap and missing
 annotations. Before using pixels, it checks 160 x 128 dimensions, exact
 grayscale = Lab L and Lab consistency with the processed color image. This
@@ -41,6 +48,12 @@ validation L1, architecture version, arguments, split/annotation/source hashes,
 Git revision and library versions. The best checkpoint is restored and its
 validation loss checked after training. This workflow starts new experiments;
 it does not implement resume. Keep all generated files local.
+
+`--output-root PATH` can place checkpoints on a drive with adequate space;
+the evaluator accepts the same flag for its result root. For example, use
+`--data-dir D:/Chromify-Huzaifa/data` and
+`--output-root D:/Chromify-Huzaifa/checkpoints` when C: is full. Set
+`TORCH_HOME` to a local cache on that drive before using `--pretrained`.
 
 ## Evaluate the frozen checkpoint
 

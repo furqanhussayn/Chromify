@@ -104,6 +104,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
+    parser.add_argument("--output-root", type=Path, default=BASE_DIR / "results/mobilenetv2_huzaifa")
     parser.add_argument("--split", choices=("val", "test"), default="val")
     parser.add_argument("--run-name", required=True)
     parser.add_argument("--batch-size", type=int, default=16)
@@ -122,7 +123,7 @@ def main(argv=None):
     if payload["metadata"].get("identity_sha256") != identity_hash:
         raise ValueError("Identity annotation hash differs from training.")
     validate_images(args.data_dir, splits[args.split])
-    output = new_run(BASE_DIR / "results/mobilenetv2_huzaifa" / args.split, args.run_name)
+    output = new_run(args.output_root / args.split, args.run_name)
     report = evaluate(model, splits[args.split], args.data_dir, device, args.batch_size, output)
     report.update({"split": args.split, "split_sha256": hashes,
                    "checkpoint_sha256": digest(args.checkpoint), "best_epoch": payload["epoch"],

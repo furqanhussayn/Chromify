@@ -40,6 +40,7 @@ def run_epoch(model, loader, device, optimizer=None):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
+    parser.add_argument("--output-root", type=Path, default=BASE_DIR / "checkpoints/mobilenetv2_huzaifa")
     parser.add_argument("--run-name", required=True)
     parser.add_argument("--epochs", type=int, default=20)
     parser.add_argument("--patience", type=int, default=5)
@@ -65,7 +66,7 @@ def main(argv=None):
     torch.backends.cudnn.deterministic = True
     device = torch.device(args.device)
     model = MobileNetV2Colorizer(pretrained=args.pretrained).to(device)
-    run = new_run(BASE_DIR / "checkpoints" / "mobilenetv2_huzaifa", args.run_name)
+    run = new_run(args.output_root, args.run_name)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
     loaders = {s: make_loader(args.data_dir, splits[s], args.batch_size, s == "train",
                              args.horizontal_flip and s == "train") for s in ("train", "val")}
