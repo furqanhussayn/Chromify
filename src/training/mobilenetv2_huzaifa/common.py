@@ -65,7 +65,7 @@ def read_splits(data):
 def validate_images(data, names):
     """Reject missing, malformed, or obsolete luminance-grayscale preprocessing."""
     processed = Path(data) / "processed"
-    for name in names:
+    for index, name in enumerate(names, 1):
         gray = cv2.imread(str(processed / "grayscale" / name), cv2.IMREAD_GRAYSCALE)
         lab = cv2.imread(str(processed / "lab" / name), cv2.IMREAD_COLOR)
         color = cv2.imread(str(processed / "color" / name), cv2.IMREAD_COLOR)
@@ -76,6 +76,8 @@ def validate_images(data, names):
         expected = cv2.cvtColor(color, cv2.COLOR_BGR2Lab)
         if not np.array_equal(gray, lab[..., 0]) or not np.array_equal(lab, expected):
             raise ValueError(f"Inconsistent Lab-L preprocessing: {name}. Use shared lossless preprocessing.")
+        if index % 1000 == 0:
+            print(f"Verified preprocessing: {index}/{len(names)}", flush=True)
 
 
 def make_loader(data, names, batch_size, shuffle=False, horizontal_flip=False):
