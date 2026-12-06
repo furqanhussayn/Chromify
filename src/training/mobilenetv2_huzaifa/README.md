@@ -79,9 +79,20 @@ predictions use physical Lab units (normalized a/b times 110), before RGB
 conversion clips out-of-gamut predictions. RF weights are not required; the
 supplied RF numbers are labeled as an unverified reference, not a local rerun.
 
-Copy measured val/test results into the model README only after a real run.
-Current actual status and blockers are documented there; no CelebA model was
-trained in this workspace.
+The actual 2026-12-06 run completed six epochs, selected epoch three and was
+evaluated on the full validation and test splits. Measured scores, chroma
+limitations and local artifact paths are in the model README. Its exact training
+invocation was:
+
+```powershell
+$env:TORCH_HOME = 'D:/Chromify-Huzaifa/torch-cache'
+python -m src.training.mobilenetv2_huzaifa.train --data-dir D:/Chromify-Huzaifa/data --output-root D:/Chromify-Huzaifa/checkpoints --run-name mobilenet-imagenet-20261206 --pretrained --epochs 10 --patience 3 --batch-size 16 --lr 0.0003 --device cpu
+```
+
+That run name already exists; use a new name to reproduce. The frozen checkpoint
+was evaluated once on each full split with the evaluator above, adding
+`--data-dir D:/Chromify-Huzaifa/data --output-root D:/Chromify-Huzaifa/results`
+and using `--run-name mobilenet-final-20261206`. Results remain local-only.
 
 ## Verify offline
 

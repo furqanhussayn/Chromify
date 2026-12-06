@@ -21,32 +21,59 @@ the team's aligned 128 x 160 portraits. Checkpoint restoration always builds
 with `pretrained=False`, then loads the saved state. See the
 [official encoder documentation](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.mobilenet_v2.html).
 
-## Actual findings — 2026-12-05
+## Actual results — 2026-12-06
 
-The contribution was implemented and tested on PyTorch 2.7.1+cpu and
-Torchvision 0.22.1+cpu. No CUDA device is available here. Eight offline tests
-passed, including full-size forward/backward, odd-size inference, one
-synthetic training epoch, checkpoint roundtrip, shared RGB evaluation and
-comparison-panel generation. Synthetic artifacts are temporary test fixtures,
-deleted after testing; their metrics are not CelebA results.
+Trained on the exact archived 4,000/500/500 identity-disjoint CelebA splits.
+Records were recovered byte-for-byte from upstream commit
+`63abf778e6ff401194daa7a6e236953812cccedf`; all 5,000 downloaded raw-image
+SHA256 values matched its selection manifest before shared Lab-L preprocessing.
+No split assignments were regenerated. Validation target a/b standard deviations
+and mean chroma agree with the existing project report to its published precision.
 
-| Split | RGB MAE | PSNR (dB) | SSIM | Chroma statistics |
-|---|---|---|---|---|
-| Validation | Not measured | Not measured | Not measured | Not measured |
-| Test | Not measured | Not measured | Not measured | Not measured |
+Run `mobilenet-imagenet-20261206`: ImageNet-pretrained encoder, all layers
+trainable, Adam LR 0.0003, batch 16, L1, seed 42, no augmentation, CPU.
+Six epochs completed out of a limit of ten; patience-three early stopping
+selected **epoch 3**, validation L1 **0.061422**. Training took **6,626.89 s**
+(110.45 min), excluding data preparation and final evaluation.
+Environment: PyTorch 2.7.1+cpu / Torchvision 0.22.1+cpu.
 
-Real training was attempted but stopped at preflight: the team-approved
-`data/splits/train.txt` is absent. The shared split files, identity annotations
-and processed CelebA data were not found in the checked local project/download
-folders and are deliberately excluded from upstream Git. No splits were
-created or regenerated. No trained CelebA checkpoint or real comparison image
-exists from this work. Beating RF is **not demonstrated**.
+The selected checkpoint was frozen before one full final test evaluation.
+All scores use the shared RGB reconstruction, per-image metrics and averaging,
+with scikit-image SSIM. MAE/MSE use RGB normalized to [0,1].
 
-The assignment's RF test reference is MAE 0.04289, PSNR 24.946, SSIM 0.92237.
-These are supplied reference numbers, not measurements from this machine;
-their exact split/preprocessing provenance has not been verified here.
-Report a comparison only after evaluating the frozen MobileNetV2 checkpoint
-on the approved shared split with matching preprocessing.
+| Split / model | Images | RGB MAE | RGB MSE | PSNR (dB) | SSIM |
+|---|---:|---:|---:|---:|---:|
+| Validation / MobileNetV2 | 500 | 0.037299 | 0.00422549 | 26.1692 | 0.943615 |
+| Test / MobileNetV2 | 500 | **0.036553** | 0.00417097 | **26.3044** | **0.946053** |
+| Test / reported RF reference | 500 | 0.042890 | 0.004981 | 24.9460 | 0.922370 |
 
-See [training instructions](../../training/mobilenetv2_huzaifa/README.md) for
-the commands to finish the experiment once the team data is installed.
+MobileNetV2 has **14.8% lower test MAE**, +1.3584 dB PSNR and +0.02368 SSIM
+against the assignment/project-report RF numbers. RF was not retrained or
+reevaluated locally; these are reference scores from the corrected Lab-L
+experiment. The MobileNetV2 run uses additional ImageNet pretraining.
+
+Chroma statistics pool pixels in physical Lab units, before RGB gamut clipping:
+
+| Split / source | a std | b std | Mean chroma | C < 5 (%) | C > 40 (%) |
+|---|---:|---:|---:|---:|---:|
+| Validation / target | 10.759 | 14.589 | 16.884 | 25.479 | 5.877 |
+| Validation / prediction | 6.035 | 8.257 | 11.792 | 39.112 | 0.000 |
+| Test / target | 10.807 | 14.608 | 16.568 | 26.399 | 5.870 |
+| Test / prediction | 5.956 | 8.147 | 12.151 | 36.163 | 0.000 |
+
+**Limitation:** output colors remain too conservative. The fixed panels show
+plausible skin/hair colors but muted red/green backgrounds, clothing and other
+saturated colors. Predicted chroma variability is below the targets, and no
+predicted pixels exceed chroma 40. Better RGB metrics do not establish accurate
+recovery of ambiguous colors or solve the project's chroma-collapse issue.
+
+Full training checkpoint (local only):
+`D:/Chromify-Huzaifa/checkpoints/mobilenet-imagenet-20261206/best.pt`.
+SHA256: `6209a9ba24f79d6a56697c3afcf955f07d82b04a97f4476252a4509e03e91fbf`.
+Metrics, per-image scores and eight-row comparison PNGs are local under
+`D:/Chromify-Huzaifa/results/{val,test}/mobilenet-final-20261206/`.
+No datasets, manifests, split records, weights or generated results are committed.
+
+Eight workflow tests passed after training, including temporary synthetic
+train/checkpoint/evaluation integration. See the
+[training instructions](../../training/mobilenetv2_huzaifa/README.md) for usage.
