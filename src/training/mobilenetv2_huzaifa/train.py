@@ -21,7 +21,7 @@ def run_epoch(model, loader, device, optimizer=None):
     model.train(optimizer is not None)
     total, count = 0., 0
     with torch.set_grad_enabled(optimizer is not None):
-        for inputs, targets in loader:
+        for batch_index, (inputs, targets) in enumerate(loader, 1):
             inputs, targets = inputs.to(device), targets.to(device)
             if optimizer is not None:
                 optimizer.zero_grad(set_to_none=True)
@@ -34,6 +34,9 @@ def run_epoch(model, loader, device, optimizer=None):
                 optimizer.step()
             total += loss.item() * len(inputs)
             count += len(inputs)
+            if batch_index % 50 == 0:
+                phase = "Training" if optimizer is not None else "Validation"
+                print(f"{phase}: {batch_index}/{len(loader)} batches, mean L1={total/count:.6f}", flush=True)
     return total / count
 
 
@@ -85,6 +88,7 @@ def main(argv=None):
     best, stale, history = float("inf"), 0, []
     start = time.perf_counter()
     for epoch in range(1, args.epochs + 1):
+        print(f"Starting epoch {epoch}/{args.epochs}", flush=True)
         train_loss = run_epoch(model, loaders["train"], device, optimizer)
         val_loss = run_epoch(model, loaders["val"], device)
         history.append({"epoch": epoch, "train_l1": train_loss, "val_l1": val_loss})
