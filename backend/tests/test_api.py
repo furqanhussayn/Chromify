@@ -77,6 +77,30 @@ def test_colorize_returns_png_and_metadata(monkeypatch) -> None:
     assert predictor.calls == 1
 
 
+def test_bundled_autoencoder_colorizes_without_local_training_artifacts() -> None:
+    model_id = "autoencoder-yasir"
+    models = client.get("/api/models").json()["models"]
+    assert next(model for model in models if model["id"] == model_id)["status"] == "available"
+
+    try:
+        response = client.post(
+            "/api/colorize",
+            data={"model_id": model_id},
+            files={"file": ("portrait.png", synthetic_png(), "image/png")},
+        )
+        assert response.status_code == 200, response.text
+        payload = response.json()
+        assert payload["model"]["id"] == model_id
+        output = cv2.imdecode(
+            np.frombuffer(base64.b64decode(payload["output_png_base64"]), dtype=np.uint8),
+            cv2.IMREAD_COLOR,
+        )
+        assert output is not None and output.shape == (160, 128, 3)
+        assert (np.ptp(output, axis=2) > 5).any()
+    finally:
+        registry.unload()
+
+
 def test_invalid_extension_is_rejected(monkeypatch) -> None:
     predictor = DummyPredictor()
     monkeypatch.setattr(registry, "get", lambda model_id: predictor)

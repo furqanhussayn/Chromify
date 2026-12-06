@@ -30,12 +30,12 @@ with a comparison slider and PNG download.
 | CNN | Lightweight convolutional network for chroma prediction. | Available when its local checkpoint is present. |
 | U-Net | Skip-connected neural network. | Baseline and default model. |
 | Weighted U-Net | Experimental U-Net variation with a chroma-weighted objective. | Clearly marked experimental. |
+| Yasir's Autoencoder | Convolutional portrait colorization trained on CelebA. | Ready to try using the bundled checkpoint. |
 
-Model availability is determined at runtime from local checkpoints; the API
-reports unavailable models rather than assuming their weights are installed.
-Checkpoints are not stored in Git. The backend loads only the selected model
-when first requested, reuses it for subsequent requests, and unloads it when a
-different model is selected to limit CPU memory use.
+Model availability is determined at runtime from checkpoints. Git includes the
+trained autoencoder checkpoint. The other models use local checkpoints. The
+backend loads a model on its first request, reuses it for subsequent requests,
+and unloads it when a different model is selected to limit CPU memory use.
 
 ## Run the playground locally
 
@@ -84,6 +84,11 @@ Open `http://127.0.0.1:5173/`. The frontend defaults to the backend URL above.
 To change it, copy `frontend/.env.example` to `frontend/.env` and set
 `VITE_API_BASE_URL` to the backend's base URL.
 
+Choose **Yasir's Autoencoder**, confirm a crop, and click **Chromify this image**.
+The playground selects an available model if its usual default checkpoint is
+missing. A fresh checkout can run the autoencoder with the bundled weights and
+the standard application dependencies.
+
 ## API
 
 - `GET /api/health` — backend status, CPU device, and active/default model.
@@ -99,8 +104,8 @@ before submitting the image.
 
 ## Dataset and model development
 
-Datasets, split files, checkpoints, and generated results are local-only and
-excluded from Git. Follow [`data/README.md`](data/README.md) for approved
+Datasets, split files, training checkpoints, and generated results are local-only
+and excluded from Git. Follow [`data/README.md`](data/README.md) for approved
 dataset placement and split requirements; do not regenerate or commit the
 shared split files.
 
@@ -141,10 +146,10 @@ npm run build
 backend/                 FastAPI endpoints, preprocessing adapters, model registry, tests
 frontend/                React + TypeScript + Vite playground
 src/preprocessing/       Shared image and CIELAB utilities
-src/models/              Random Forest, CNN, and U-Net model definitions
+src/models/              Random Forest, CNN, U-Net, and autoencoder model definitions
 src/training/            Training and evaluation workflows
 data/                    Local dataset instructions; image data is not committed
-checkpoints/             Local model weights; checkpoints are not committed
+checkpoints/             Local model weights for the baseline models
 results/                 Local predictions and experiment outputs
 notebooks/               Exploratory notebooks
 app/                     Application notes

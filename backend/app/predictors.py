@@ -8,6 +8,7 @@ from typing import Protocol
 import numpy as np
 import torch
 
+from src.models.autoencoder_yasir.model import ColorizationAutoencoder
 from src.models.cnn import ColorizationCNN
 from src.models.random_forest import RandomForestColorizer
 from src.models.unet_furqan import ColorizationUNet
@@ -55,6 +56,17 @@ def load_cnn(path: Path) -> Predictor:
         raise ValueError("Invalid CNN checkpoint structure.")
     model = ColorizationCNN()
     model.load_state_dict(payload["model_state_dict"], strict=True)
+    return TorchPredictor(model)
+
+
+def load_autoencoder(path: Path) -> Predictor:
+    payload = torch.load(path, map_location="cpu", weights_only=True)
+    if not isinstance(payload, dict) or not isinstance(payload.get("model_options"), dict):
+        raise ValueError("Invalid autoencoder checkpoint configuration.")
+    if not isinstance(payload.get("weights"), dict):
+        raise ValueError("Invalid autoencoder checkpoint weights.")
+    model = ColorizationAutoencoder(**payload["model_options"])
+    model.load_state_dict(payload["weights"], strict=True)
     return TorchPredictor(model)
 
 

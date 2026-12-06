@@ -2,6 +2,12 @@
 
 This PyTorch model predicts the two missing CIELAB chroma channels from a grayscale portrait's Lightness channel. It uses Chromify's center crop to 4:5, Lanczos resize to 128 × 160, and OpenCV LAB normalization. The encoder compresses the input to a 48 × 20 × 16 tensor by default. The decoder upsamples with transposed convolutions and predicts chroma with a linear output. Evaluation combines predicted chroma with source Lightness to reconstruct RGB.
 
+## Try the trained model
+
+Start the original playground and choose **Yasir's Autoencoder**. The app loads the bundled epoch 11 checkpoint from `weights/celeba-5000.pt` on CPU. A checkout includes everything specific to this model that the playground needs for inference. [Playground setup](../../../README.md#run-the-playground-locally)
+
+The bundled file is the best validation checkpoint from the documented run. Its SHA-256 is `a34742cdb6330c110d73866d08bc2ead6060b8d21a47a7ad7991c828eb277858`.
+
 ## Data
 
 Download the original aligned images from [Kaggle CelebA](https://www.kaggle.com/datasets/jessicali9530/celeba-dataset). The loader accepts the ZIP directly or a directory with one copy of each image. Place `identity_CelebA.txt` from the [CelebA dataset](https://mmlab.ie.cuhk.edu.hk/projects/CelebA.html) in `data/annotations/`.
@@ -28,10 +34,10 @@ Evaluation can also run independently by replacing `.train` with `.evaluate` and
 
 ## Review artifacts
 
-Under this model folder, find the best weights in `checkpoints/<run>/best.pt` and training JSON, logs, metrics, loss curves, side-by-side portraits, and the HTML report in `results/<run>/`. Keep checkpoint files, sampled manifests, and image-containing artifacts local.
+Under this model folder, find checkpoints from your own runs in `checkpoints/<run>/best.pt` and training JSON, logs, metrics, loss curves, side-by-side portraits, and the HTML report in `results/<run>/`. Keep those training outputs and sampled manifests local.
 
 ```powershell
 python -m http.server 8765 --bind 127.0.0.1 --directory src/models/autoencoder_yasir/results
 ```
 
-Open [the experiment report](http://127.0.0.1:8765/celeba-5000/). The results server works independently of the existing Chromify playground. Registering the model in the playground would also require backend edits outside this PR's scope.
+Open [the experiment report](http://127.0.0.1:8765/celeba-5000/) after generating the artifacts.
