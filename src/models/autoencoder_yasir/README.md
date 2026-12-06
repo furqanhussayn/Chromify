@@ -1,6 +1,6 @@
 # Colorization autoencoder
 
-This PyTorch model predicts the two missing CIELAB chroma channels from a grayscale portrait's Lightness channel. It uses Chromify's center crop to 4:5, Lanczos resize to 128 × 160, and OpenCV LAB normalization. The encoder compresses the input to a 48 × 20 × 16 tensor by default. The decoder upsamples with bilinear interpolation and predicts chroma with a linear output. Evaluation combines predicted chroma with source Lightness to reconstruct RGB.
+This PyTorch model predicts the two missing CIELAB chroma channels from a grayscale portrait's Lightness channel. It uses Chromify's center crop to 4:5, Lanczos resize to 128 × 160, and OpenCV LAB normalization. The encoder compresses the input to a 48 × 20 × 16 tensor by default. The decoder upsamples with transposed convolutions and predicts chroma with a linear output. Evaluation combines predicted chroma with source Lightness to reconstruct RGB.
 
 ## Data
 

@@ -2,7 +2,6 @@
 
 import torch
 from torch import nn
-from torch.nn import functional as F
 
 
 class ColorizationAutoencoder(nn.Module):
@@ -21,15 +20,14 @@ class ColorizationAutoencoder(nn.Module):
             nn.ReLU(),
         )
         self.decoder = nn.Sequential(
-            nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False),
-            nn.Conv2d(latent_channels, 2 * base_channels, 3, padding=1),
+            nn.ConvTranspose2d(latent_channels, 2 * base_channels, 4, stride=2, padding=1),
             nn.ReLU(),
-            nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False),
-            nn.Conv2d(2 * base_channels, base_channels, 3, padding=1),
+            nn.ConvTranspose2d(2 * base_channels, base_channels, 4, stride=2, padding=1),
             nn.ReLU(),
-            nn.Conv2d(base_channels, 2, 3, padding=1),
+            nn.ConvTranspose2d(base_channels, 2, 4, stride=2, padding=1),
         )
 
     def forward(self, lightness: torch.Tensor) -> torch.Tensor:
         chroma = self.decoder(self.encoder(lightness))
-        return F.interpolate(chroma, size=lightness.shape[-2:], mode="bilinear", align_corners=False)
+        height, width = lightness.shape[-2:]
+        return chroma[..., :height, :width]
