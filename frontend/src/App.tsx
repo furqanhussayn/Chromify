@@ -24,9 +24,11 @@ function App() {
     fetchModels(controller.signal)
       .then((payload) => {
         setModels(payload.models)
+        const availableModels = payload.models.filter((model) => model.status !== 'unavailable')
         const defaultModel =
-          payload.models.find((model) => model.id === payload.default_model && model.status !== 'unavailable') ||
-          payload.models.find((model) => model.default && model.status !== 'unavailable')
+          availableModels.find((model) => model.id === payload.default_model) ||
+          availableModels.find((model) => model.default) ||
+          availableModels[0]
         setSelectedId(defaultModel?.id || '')
       })
       .catch((fetchError) => {

@@ -7,7 +7,7 @@ import threading
 from pathlib import Path
 from typing import Callable, Dict, Optional
 
-from backend.app.predictors import Predictor, load_cnn, load_random_forest, load_unet
+from backend.app.predictors import Predictor, load_autoencoder, load_cnn, load_random_forest, load_unet
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -58,6 +58,17 @@ MODEL_SPECS = {
         "default": False,
         "checkpoint": CHECKPOINTS / "unet_furqan" / "runs" / "unet-chroma-weighted-20261204" / "best_epoch_0014.pt",
         "loader": load_unet,
+    },
+    "autoencoder-yasir": {
+        "id": "autoencoder-yasir",
+        "name": "Yasir's Autoencoder",
+        "description": "Convolutional portrait colorization trained on 5,000 CelebA images.",
+        "family": "Autoencoder",
+        "status": "available",
+        "experimental": True,
+        "default": False,
+        "checkpoint": ROOT / "src" / "models" / "autoencoder_yasir" / "weights" / "celeba-5000.pt",
+        "loader": load_autoencoder,
     },
 }
 

@@ -1,0 +1,4 @@
+/checkpoints/
+/results/
+/splits/
+!/weights/celeba-5000.pt
