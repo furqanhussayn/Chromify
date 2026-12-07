@@ -13,7 +13,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
 
 from src.training import train_cnn as workflow
-from src.models.cnn import ColorizationCNN, count_parameters
+from src.models.cnn_kazi.cnn import ColorizationCNN, count_parameters
 
 
 workflow.CNN_CHECKPOINT_PATH = ROOT / "checkpoints" / "cnn_colorizer_5000.pt"

@@ -20,7 +20,9 @@ trying available models.
    the color image.
 
 The playground displays the original, grayscale input, and colorized result,
-with a comparison slider and PNG download.
+with a comparison slider and PNG download. Choose one model or compare all
+available models on the same crop; multi-model runs execute sequentially to
+limit CPU memory use.
 
 ## Models
 
@@ -30,12 +32,16 @@ with a comparison slider and PNG download.
 | CNN | Lightweight convolutional network for chroma prediction. | Available when its local checkpoint is present. |
 | U-Net | Skip-connected neural network. | Baseline and default model. |
 | Weighted U-Net | Experimental U-Net variation with a chroma-weighted objective. | Clearly marked experimental. |
+| MobileNetV2 (Huzaifa) | MobileNetV2 encoder with a full-resolution chroma decoder. | Available when its local checkpoint is present. |
 | Yasir's Autoencoder | Convolutional portrait colorization trained on CelebA. | Ready to try using the bundled checkpoint. |
 
 Model availability is determined at runtime from checkpoints. Git includes the
 trained autoencoder checkpoint. The other models use local checkpoints. The
 backend loads a model on its first request, reuses it for subsequent requests,
 and unloads it when a different model is selected to limit CPU memory use.
+Huzaifa's MobileNetV2 checkpoint is not included in this checkout; to enable it,
+place `best.pt` at
+`checkpoints/mobilenetv2_huzaifa/mobilenet-imagenet-20261206/best.pt`.
 
 ## Run the playground locally
 
@@ -117,9 +123,11 @@ python src/preprocess.py
 ```
 
 This creates 4:5 portrait images at 128 × 160 and derives their grayscale
-Lightness and LAB representations. Training and evaluation workflows are in
-`src/training/`; the U-Net-specific instructions are in
-[`src/training/unet_furqan/README.md`](src/training/unet_furqan/README.md).
+Lightness and LAB representations. Training and evaluation workflows are
+grouped by model and contributor under `src/training/`; see the
+[Kazi CNN instructions](src/training/cnn_kazi/README.md) and
+[U-Net-specific instructions](src/training/unet_furqan/README.md), as well as
+[Huzaifa's MobileNetV2 instructions](src/training/mobilenetv2_huzaifa/README.md).
 Detailed project context and experiment notes are in
 [`PROJECT_CONTEXT_REPORT.md`](PROJECT_CONTEXT_REPORT.md).
 
@@ -146,11 +154,13 @@ npm run build
 backend/                 FastAPI endpoints, preprocessing adapters, model registry, tests
 frontend/                React + TypeScript + Vite playground
 src/preprocessing/       Shared image and CIELAB utilities
-src/models/              Random Forest, CNN, U-Net, and autoencoder model definitions
-src/training/            Training and evaluation workflows
+src/models/              Model definitions, grouped into contributor/architecture folders
+src/training/            Training/evaluation workflows, grouped by model and contributor
+src/models/cnn_kazi/     Kazi's CNN architecture
+src/training/cnn_kazi/   Kazi's CNN training, resume, and experiment entry points
 data/                    Local dataset instructions; image data is not committed
-checkpoints/             Local model weights for the baseline models
-results/                 Local predictions and experiment outputs
+checkpoints/             Local model weights; excluded from Git
+results/                 Local plots, predictions, and experiment outputs; excluded from Git
 notebooks/               Exploratory notebooks
 app/                     Application notes
 ```

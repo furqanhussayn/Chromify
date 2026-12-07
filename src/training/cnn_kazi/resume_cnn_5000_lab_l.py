@@ -11,13 +11,13 @@ import torch
 from torch import nn
 from torch.optim import Adam
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
 
 from config import CNN_BATCH_SIZE, CNN_LEARNING_RATE, RANDOM_SEED
-from src.models.cnn import ColorizationCNN
-from src.training import train_cnn as workflow
+from src.models.cnn_kazi.cnn import ColorizationCNN
+from src.training.cnn_kazi import train_cnn as workflow
 
 
 workflow.CNN_CHECKPOINT_PATH = ROOT / "checkpoints" / "cnn_colorizer_5000_lab_l.pt"

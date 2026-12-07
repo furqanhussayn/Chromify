@@ -19,7 +19,7 @@ if __package__ in (None, ""):
 
 from config import COLOR_DIR, GRAYSCALE_DIR, LAB_DIR
 from src.dataset import ColorizationDataset
-from src.models.cnn import ColorizationCNN, count_parameters
+from src.models.cnn_kazi.cnn import ColorizationCNN, count_parameters
 from src.models.random_forest import RandomForestColorizer
 from src.preprocessing.image_utils import normalize_lab_channels
 from src.training import train_cnn as workflow

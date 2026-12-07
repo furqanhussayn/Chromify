@@ -26,7 +26,7 @@ if __package__ in (None, ""):
 
 from config import COLOR_DIR, GRAYSCALE_DIR, IMAGE_HEIGHT, IMAGE_WIDTH, SPLITS_DIR  # noqa: E402
 from src.dataset import ColorizationDataset  # noqa: E402
-from src.models.cnn import ColorizationCNN  # noqa: E402
+from src.models.cnn_kazi.cnn import ColorizationCNN  # noqa: E402
 from src.models.random_forest import RandomForestColorizer  # noqa: E402
 from src.models.unet_furqan import ColorizationUNet, count_parameters  # noqa: E402
 from src.preprocessing.image_utils import load_rgb_image  # noqa: E402

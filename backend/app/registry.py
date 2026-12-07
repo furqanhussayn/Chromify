@@ -7,7 +7,14 @@ import threading
 from pathlib import Path
 from typing import Callable, Dict, Optional
 
-from backend.app.predictors import Predictor, load_autoencoder, load_cnn, load_random_forest, load_unet
+from backend.app.predictors import (
+    Predictor,
+    load_autoencoder,
+    load_cnn,
+    load_mobilenetv2,
+    load_random_forest,
+    load_unet,
+)
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,6 +43,17 @@ MODEL_SPECS = {
         "default": False,
         "checkpoint": CHECKPOINTS / "cnn_colorizer_5000_lab_l.pt",
         "loader": load_cnn,
+    },
+    "mobilenetv2-huzaifa": {
+        "id": "mobilenetv2-huzaifa",
+        "name": "MobileNetV2 (Huzaifa)",
+        "description": "Skip-connected MobileNetV2 encoder with a full-resolution chroma decoder.",
+        "family": "MobileNetV2",
+        "status": "experimental",
+        "experimental": True,
+        "default": False,
+        "checkpoint": CHECKPOINTS / "mobilenetv2_huzaifa" / "mobilenet-imagenet-20261206" / "best.pt",
+        "loader": load_mobilenetv2,
     },
     "unet": {
         "id": "unet",

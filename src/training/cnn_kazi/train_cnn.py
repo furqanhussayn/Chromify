@@ -4,9 +4,14 @@ from __future__ import annotations
 
 import json
 import random
+import sys
 import time
 from pathlib import Path
 from typing import Dict, List, Tuple
+
+ROOT = Path(__file__).resolve().parents[3]
+if __package__ in (None, ""):
+    sys.path.insert(0, str(ROOT))
 
 import cv2
 import matplotlib.pyplot as plt
@@ -33,7 +38,7 @@ from config import (
     SPLITS_DIR,
 )
 from src.dataset import ColorizationDataset
-from src.models.cnn import ColorizationCNN, count_parameters
+from src.models.cnn_kazi.cnn import ColorizationCNN, count_parameters
 from src.models.random_forest import RandomForestColorizer
 from src.preprocessing.image_utils import load_rgb_image
 from src.utils.evaluation import (

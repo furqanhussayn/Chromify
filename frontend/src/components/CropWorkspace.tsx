@@ -141,12 +141,13 @@ export function CropWorkspace({ onCropReady, onCropStart, onReset, disabled }: C
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
         >
-          <p className="drop-number">PLATE 001</p>
+          <span className="upload-icon" aria-hidden="true">↑</span>
           <h3>Bring a photograph.</h3>
-          <p>JPG, JPEG, PNG or WebP<br />Maximum 10 MB</p>
+          <p>Choose an image to crop before colorizing.</p>
           <button type="button" className="editorial-button" onClick={() => inputRef.current?.click()}>
             Browse files
           </button>
+          <p className="drop-hint">JPG, PNG or WebP · Up to 10 MB</p>
         </div>
       ) : (
         <>

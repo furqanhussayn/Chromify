@@ -1,18 +1,20 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import type { ColorizeResponse } from '../types'
 
 interface ResultsProps {
   croppedUrl: string
-  result: ColorizeResponse
+  results: ColorizeResponse[]
   onReset: () => void
 }
 
-export function Results({ croppedUrl, result, onReset }: ResultsProps) {
+export function Results({ croppedUrl, results, onReset }: ResultsProps) {
   const [position, setPosition] = useState(50)
-  const grayscaleUrl = `data:image/png;base64,${result.grayscale_png_base64}`
-  const colorUrl = `data:image/png;base64,${result.output_png_base64}`
+  const firstResult = results[0]
+  if (!firstResult) return null
 
-  function downloadResult() {
+  const grayscaleUrl = `data:image/png;base64,${firstResult.grayscale_png_base64}`
+
+  function downloadResult(result: ColorizeResponse) {
     const binary = atob(result.output_png_base64)
     const bytes = new Uint8Array(binary.length)
     for (let index = 0; index < binary.length; index += 1) {
@@ -33,16 +35,26 @@ export function Results({ croppedUrl, result, onReset }: ResultsProps) {
     <section className="results" aria-labelledby="results-title">
       <div className="results-heading">
         <div>
-          <span className="eyebrow">03 / The edition</span>
-          <h2 id="results-title">An image, reimagined.</h2>
+          <span className="eyebrow">Result</span>
+          <h2 id="results-title">
+            {results.length === 1 ? 'Your colorized portrait' : `Compare ${results.length} model results`}
+          </h2>
         </div>
         <button type="button" className="text-button" onClick={onReset}>Process another image</button>
       </div>
 
       <div className="result-meta" aria-label="Result metadata">
-        <span>Model: <strong>{result.model.name}</strong></span>
-        <span>Time: <strong>{result.processing_duration_ms.toFixed(0)} ms</strong></span>
-        <span>Output: <strong>{result.output.width} × {result.output.height} PNG</strong></span>
+        {results.length === 1 ? (
+          <>
+            <span>Model: <strong>{firstResult.model.name}</strong></span>
+            <span>Time: <strong>{firstResult.processing_duration_ms.toFixed(0)} ms</strong></span>
+          </>
+        ) : (
+          <span>Models completed: <strong>{results.length}</strong></span>
+        )}
+        <span>
+          Output: <strong>{firstResult.output.width} × {firstResult.output.height} PNG</strong>
+        </span>
       </div>
 
       <div className="result-plates">
@@ -54,39 +66,67 @@ export function Results({ croppedUrl, result, onReset }: ResultsProps) {
           <img src={grayscaleUrl} alt="Cropped grayscale input" />
           <figcaption><span>02</span> Grayscale / input</figcaption>
         </figure>
-        <figure>
-          <img src={colorUrl} alt="Colorized result" />
-          <figcaption><span>03</span> Colorized / {result.model.name}</figcaption>
-        </figure>
+        {results.map((result, index) => (
+          <figure key={result.model.id}>
+            <img
+              src={`data:image/png;base64,${result.output_png_base64}`}
+              alt={`Colorized result from ${result.model.name}`}
+            />
+            <figcaption>
+              <span>{String(index + 3).padStart(2, '0')}</span>{' '}
+              {result.model.name} · {result.processing_duration_ms.toFixed(0)} ms
+            </figcaption>
+            <button
+              type="button"
+              className="text-button result-download"
+              onClick={() => downloadResult(result)}
+            >
+              Download PNG
+            </button>
+          </figure>
+        ))}
       </div>
 
-      <div className="comparison-study">
-        <div className="slider-comparison" style={{ '--position': `${position}%` } as React.CSSProperties}>
-          <img className="slider-before" src={grayscaleUrl} alt="" />
-          <div className="slider-after-wrap">
-            <img className="slider-after" src={colorUrl} alt="" />
+      {results.length === 1 ? (
+        <div className="comparison-study">
+          <div
+            className="slider-comparison"
+            style={{ '--position': `${position}%` } as CSSProperties}
+          >
+            <img className="slider-before" src={grayscaleUrl} alt="" />
+            <div className="slider-after-wrap">
+              <img
+                className="slider-after"
+                src={`data:image/png;base64,${firstResult.output_png_base64}`}
+                alt=""
+              />
+            </div>
+            <div className="slider-line" aria-hidden="true"><span /></div>
+            <label className="visually-hidden" htmlFor="comparison-range">
+              Before and after comparison position
+            </label>
+            <input
+              id="comparison-range"
+              className="comparison-range"
+              type="range"
+              min="0"
+              max="100"
+              value={position}
+              onChange={(event) => setPosition(Number(event.target.value))}
+            />
           </div>
-          <div className="slider-line" aria-hidden="true"><span /></div>
-          <label className="visually-hidden" htmlFor="comparison-range">Before and after comparison position</label>
-          <input
-            id="comparison-range"
-            className="comparison-range"
-            type="range"
-            min="0"
-            max="100"
-            value={position}
-            onChange={(event) => setPosition(Number(event.target.value))}
-          />
+          <div className="comparison-caption">
+            <span className="eyebrow">Compare views</span>
+            <h3>Grayscale and colorized.</h3>
+            <p>Drag the divider to compare the grayscale input with the model's color estimate.</p>
+          </div>
         </div>
-        <div className="comparison-caption">
-          <span className="eyebrow">04 / A closer comparison</span>
-          <h3>From luminance<br />to interpretation.</h3>
-          <p>Move the dividing line to compare the grayscale input with the model's color estimate. Both views use the same crop and frame.</p>
-          <button type="button" className="editorial-button download-button" onClick={downloadResult}>
-            Download colorized PNG
-          </button>
-        </div>
-      </div>
+      ) : (
+        <p className="comparison-summary">
+          Every output above uses the same crop and grayscale input. Download individual
+          model results to compare or share them.
+        </p>
+      )}
 
       <p className="accuracy-note">Generated colors are an estimation, not a historical record.</p>
     </section>

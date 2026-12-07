@@ -12,12 +12,14 @@ function App() {
   const [modelsLoading, setModelsLoading] = useState(true)
   const [modelsError, setModelsError] = useState('')
   const [selectedId, setSelectedId] = useState('')
+  const [compareAll, setCompareAll] = useState(false)
   const [workspaceKey, setWorkspaceKey] = useState(0)
   const [croppedBlob, setCroppedBlob] = useState<Blob | null>(null)
   const [croppedUrl, setCroppedUrl] = useState('')
   const [processing, setProcessing] = useState(false)
+  const [comparisonProgress, setComparisonProgress] = useState('')
   const [error, setError] = useState('')
-  const [result, setResult] = useState<ColorizeResponse | null>(null)
+  const [results, setResults] = useState<ColorizeResponse[] | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -44,7 +46,7 @@ function App() {
     if (croppedUrl) URL.revokeObjectURL(croppedUrl)
     setCroppedBlob(blob)
     setCroppedUrl(URL.createObjectURL(blob))
-    setResult(null)
+    setResults(null)
     setError('')
   }
 
@@ -52,7 +54,7 @@ function App() {
     if (croppedUrl) URL.revokeObjectURL(croppedUrl)
     setCroppedBlob(null)
     setCroppedUrl('')
-    setResult(null)
+    setResults(null)
     setError('')
   }
 
@@ -60,172 +62,163 @@ function App() {
     abortRef.current?.abort()
     clearCropResult()
     setProcessing(false)
+    setComparisonProgress('')
     setWorkspaceKey((key) => key + 1)
   }
 
   async function submit() {
-    if (!croppedBlob || !selectedId || processing) return
+    const availableModels = models.filter((model) => model.status !== 'unavailable')
+    const selectedModels = compareAll
+      ? availableModels
+      : availableModels.filter((model) => model.id === selectedId)
+    if (!croppedBlob || selectedModels.length === 0 || processing) return
     setProcessing(true)
     setError('')
-    setResult(null)
+    setResults(null)
     const controller = new AbortController()
     abortRef.current = controller
+    const completed: ColorizeResponse[] = []
+    const failures: string[] = []
+
     try {
-      const response = await colorizeImage(croppedBlob, selectedId, controller.signal)
-      setResult(response)
-    } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : 'An unexpected error occurred.')
+      for (const [index, model] of selectedModels.entries()) {
+        if (controller.signal.aborted) return
+        setComparisonProgress(
+          compareAll
+            ? `Running ${index + 1} of ${selectedModels.length}: ${model.name}`
+            : `Running ${model.name}…`,
+        )
+        try {
+          completed.push(await colorizeImage(croppedBlob, model.id, controller.signal))
+        } catch (requestError) {
+          if (controller.signal.aborted) return
+          const reason = requestError instanceof Error ? requestError.message : 'Unknown error'
+          failures.push(`${model.name}: ${reason}`)
+        }
+      }
+
+      if (completed.length > 0) setResults(completed)
+      if (failures.length > 0) {
+        setError(`Some model runs failed. ${failures.join(' ')}`)
+      } else if (completed.length === 0) {
+        setError('No models could complete the colorization.')
+      }
     } finally {
-      setProcessing(false)
-      abortRef.current = null
+      if (abortRef.current === controller) {
+        setProcessing(false)
+        setComparisonProgress('')
+        abortRef.current = null
+      }
     }
+
   }
 
+  function handleModelSelect(id: string) {
+    setCompareAll(false)
+    setSelectedId(id)
+  }
+
+  function handleCompareAll() {
+    setCompareAll(true)
+  }
+
+  const availableModelCount = models.filter((model) => model.status !== 'unavailable').length
+
   return (
-    <div className="publication">
-      <header className="masthead">
-        <div className="masthead-meta">
-          <span>VOL. 01 / ISSUE 001</span>
-          <span>EST. 2026</span>
-        </div>
-        <h1>CHROMIFY</h1>
-        <p>THE COLORIZATION JOURNAL</p>
+    <div className="app-shell">
+      <header className="site-header">
+        <a className="brand" href="#top" aria-label="Chromify home">
+          <span className="brand-mark" aria-hidden="true">C</span>
+          <span>CHROMIFY</span>
+        </a>
         <nav aria-label="Primary navigation">
-          <a className="active" href="#playground">Playground</a>
-          <a href="#models">The models</a>
-          <a href="#about">About the project</a>
+          <a href="#playground">Playground</a>
+          <a href="#about">About</a>
         </nav>
       </header>
 
-      <main>
-        <section className="hero">
-          <div className="hero-copy">
-            <span className="red-label">The color experiment</span>
-            <h2>Every image<br />has another<br />life.</h2>
-            <p>An experimental image colorization laboratory. Bring a photograph, choose an algorithm, and rediscover its colors.</p>
+      <main id="top">
+        <section className="intro">
+          <div>
+            <p className="eyebrow">Portrait colorization playground</p>
+            <h1>Give grayscale a little color.</h1>
+            <p className="intro-copy">
+              Upload a portrait, choose a model, and compare its color estimate
+              with the original.
+            </p>
           </div>
-          <div className="hero-plate" aria-label="Editorial monochrome portrait study">
-            <div className="portrait-placeholder">
-              <span className="portrait-index">FIG. 01</span>
-              <span className="placeholder-a" aria-hidden="true">A</span>
-              <span className="placeholder-figure" aria-hidden="true" />
-              <span className="portrait-caption">A study in light<br />before color.</span>
+          <div className="workflow-note" aria-label="Three-step workflow">
+            <span>01 <b>Upload</b></span>
+            <span>02 <b>Crop</b></span>
+            <span>03 <b>Colorize</b></span>
+          </div>
+        </section>
+
+        <section id="playground" className="playground-panel">
+          <div className="panel-heading">
+            <div>
+              <p className="eyebrow">Start a new image</p>
+              <h2>Colorize a portrait</h2>
             </div>
-            <p>PLATE 001 <span>／</span> THE LATENT STUDY</p>
+            <span className="output-size">128 × 160 output</span>
           </div>
+
+          <div className="workspace">
+            <CropWorkspace
+              key={workspaceKey}
+              onCropReady={handleCropReady}
+              onCropStart={clearCropResult}
+              onReset={resetWorkspace}
+              disabled={processing}
+            />
+            <ModelSelection
+              models={models}
+              selectedId={selectedId}
+              compareAll={compareAll}
+              availableModelCount={availableModelCount}
+              loading={modelsLoading}
+              error={modelsError}
+              onSelect={handleModelSelect}
+              onCompareAll={handleCompareAll}
+              onSubmit={submit}
+              canSubmit={Boolean(croppedBlob && (compareAll || selectedId))}
+              processing={processing}
+            />
+          </div>
+
+          {error && <p className="submission-error" role="alert">{error}</p>}
+          {processing && (
+            <div className="processing-state" aria-live="polite">
+              <span className="spinner" aria-hidden="true" />
+              <p>{comparisonProgress || 'Colorizing your portrait…'}</p>
+            </div>
+          )}
         </section>
 
-        <section id="playground" className="workspace">
-          <CropWorkspace
-            key={workspaceKey}
-            onCropReady={handleCropReady}
-            onCropStart={clearCropResult}
-            onReset={resetWorkspace}
-            disabled={processing}
-          />
-          <ModelSelection
-            models={models}
-            selectedId={selectedId}
-            loading={modelsLoading}
-            error={modelsError}
-            onSelect={setSelectedId}
-            onSubmit={submit}
-            canSubmit={Boolean(croppedBlob && selectedId)}
-            processing={processing}
-          />
-        </section>
-
-        {error && <p className="submission-error" role="alert">{error}</p>}
-        {processing && (
-          <section className="processing-state" aria-live="polite">
-            <span className="processing-mark">●</span>
-            <h2>Developing your image…</h2>
-          </section>
-        )}
-        {result && (
+        {results && results.length > 0 && (
           <Results
             croppedUrl={croppedUrl}
-            result={result}
+            results={results}
             onReset={resetWorkspace}
           />
         )}
 
-        <section id="models" className="model-register">
-          <div className="register-heading">
-            <span>04</span>
-            <h2>The model register</h2>
+        <section id="about" className="about-note">
+          <div>
+            <p className="eyebrow">About the result</p>
+            <h2>Color is an estimate.</h2>
           </div>
-          <div className="register-columns">
-            {models.map((model) => (
-              <article key={model.id}>
-                <span className="model-family">{model.family}</span>
-                <h3>{model.name}</h3>
-                {model.experimental && <em>Experimental</em>}
-                <p>{model.description}</p>
-                <small>{model.status}{model.unavailable_reason ? ` — ${model.unavailable_reason}` : ''}</small>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section id="about" className="about">
-          <div className="about-heading">
-            <span className="eyebrow">05 / About the project</span>
-            <h2>What is<br />CHROMIFY?</h2>
-          </div>
-          <div className="about-content">
-            <p className="about-intro">
-              CHROMIFY is an academic, experimental machine-learning project exploring
-              automatic colorization of grayscale portrait photographs. Given a portrait,
-              it predicts plausible missing color information and renders an interpretation.
-            </p>
-
-            <div className="about-columns">
-              <article className="science-note">
-                <span className="eyebrow">The science behind the color</span>
-                <h3>Lightness remains.<br />Chroma is estimated.</h3>
-                <p>
-                  The image is represented in CIELAB. A model receives the Lightness
-                  (<i>L</i>) channel and predicts the two chroma channels, <i>a</i> and <i>b</i>.
-                  Those predictions are recombined with the original Lightness to form
-                  the colorized image.
-                </p>
-                <div className="lab-key" aria-label="CIELAB channels">
-                  <div><b>L</b><span>Lightness</span></div>
-                  <div><b>a</b><span>Green ↔ red</span></div>
-                  <div><b>b</b><span>Blue ↔ yellow</span></div>
-                </div>
-              </article>
-
-              <article className="process-note">
-                <span className="eyebrow">The process / in five steps</span>
-                <ol>
-                  <li><span>01</span><p>A photograph is uploaded.</p></li>
-                  <li><span>02</span><p>It is cropped to a consistent 4:5 portrait frame.</p></li>
-                  <li><span>03</span><p>The crop is converted into CIELAB color space.</p></li>
-                  <li><span>04</span><p>The selected model predicts chroma from Lightness.</p></li>
-                  <li><span>05</span><p>Predicted chroma is joined with Lightness to make the result.</p></li>
-                </ol>
-              </article>
-            </div>
-
-            <aside className="limitations-note">
-              <span className="eyebrow">Limitations / read the image carefully</span>
-              <p>
-                A grayscale photograph does not contain enough information to determine
-                its original colors with certainty. The generated colors are estimates,
-                not recovered historical facts. CHROMIFY compares approaches to image
-                colorization; it does not claim historically accurate reconstruction.
-              </p>
-            </aside>
-          </div>
+          <p>
+            Grayscale images do not contain enough information to recover their
+            original colors with certainty. CHROMIFY produces an interpretation,
+            not a historical record.
+          </p>
         </section>
       </main>
 
-      <footer>
-        <div className="footer-title">CHROMIFY PLAYGROUND</div>
-        <p>An experimental study in machine learning and image colorization.</p>
-        <p>Built as part of the CHROMIFY project.</p>
+      <footer className="site-footer">
+        <span>CHROMIFY</span>
+        <span>Experimental portrait colorization</span>
       </footer>
     </div>
   )

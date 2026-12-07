@@ -3,9 +3,11 @@ from __future__ import annotations
 import base64
 import cv2
 import numpy as np
+import pytest
 from fastapi.testclient import TestClient
 
 from backend.app.main import app, registry
+import backend.app.predictors as predictors
 from backend.app.registry import MODEL_SPECS
 
 
@@ -48,6 +50,29 @@ def test_models_endpoint_exposes_weighted_experimental() -> None:
     assert weighted["experimental"] is True
     assert weighted["status"] in {"available", "experimental", "unavailable"}
     assert next(model for model in payload["models"] if model["default"])["id"] == "unet"
+
+
+def test_models_endpoint_includes_huzaifa_mobilenetv2() -> None:
+    response = client.get("/api/models")
+    assert response.status_code == 200
+    model = next(
+        model for model in response.json()["models"] if model["id"] == "mobilenetv2-huzaifa"
+    )
+    assert model["family"] == "MobileNetV2"
+    assert model["experimental"] is True
+    if not MODEL_SPECS["mobilenetv2-huzaifa"]["checkpoint"].is_file():
+        assert model["status"] == "unavailable"
+        assert model["unavailable_reason"] == "Checkpoint not found."
+
+
+def test_mobilenetv2_loader_rejects_wrong_architecture(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(
+        predictors.torch,
+        "load",
+        lambda *args, **kwargs: {"model_config": {"architecture": "wrong"}},
+    )
+    with pytest.raises(ValueError, match="does not match MobileNetV2"):
+        predictors.load_mobilenetv2(tmp_path / "best.pt")
 
 
 def test_colorize_returns_png_and_metadata(monkeypatch) -> None:

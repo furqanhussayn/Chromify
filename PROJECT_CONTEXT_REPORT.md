@@ -27,8 +27,9 @@ The pipeline uses:
 - PyTorch for neural models
 - Scikit-learn for the Random Forest baseline
 
-Planned model families include Random Forest, a lightweight CNN, U-Net,
-ResNet, an autoencoder, and MobileNetV2-based experiments.
+Model families include Random Forest, Kazi's lightweight CNN, U-Net, an
+autoencoder, and MobileNetV2-based experiments. ResNet is not being pursued in
+the current project schedule.
 
 ## 2. Dataset and split status
 
@@ -378,20 +379,20 @@ Visible source directories now include:
 src/
 ├── models/
 │   ├── baselines/
+│   ├── cnn_kazi/
 │   ├── unet_furqan/
-│   ├── resnet_kazi/
 │   ├── autoencoder_yasir/
 │   └── mobilenetv2_huzaifa/
 └── training/
+    ├── cnn_kazi/
     ├── unet_furqan/
-    ├── resnet_kazi/
     ├── autoencoder_yasir/
     └── mobilenetv2_huzaifa/
 ```
 
-The directories contain tracked README files. The U-Net directories also
-contain Furqan's local implementation and training workflow; those Python files
-are currently untracked. Existing baseline modules were not moved unnecessarily.
+CNN model and training code are grouped under Kazi's folders. ResNet placeholder
+folders were removed. Shared Random Forest workflows remain directly under
+`src/training/`.
 
 Checkpoint and result architecture directories should remain local-only unless
 the team later chooses to publish metadata-only documentation files.
@@ -403,9 +404,9 @@ the team later chooses to publish metadata-only documentation files.
 - `src/preprocessing/image_utils.py`: RGB, LAB, normalization, and reconstruction
 - `src/dataset.py`: identity splitting and PyTorch Dataset
 - `src/models/random_forest.py`: Random Forest baseline
-- `src/models/cnn.py`: lightweight CNN
+- `src/models/cnn_kazi/cnn.py`: lightweight CNN
 - `src/training/train_random_forest.py`: RF training/evaluation workflow
-- `src/training/train_cnn.py`: CNN training/evaluation workflow
+- `src/training/cnn_kazi/train_cnn.py`: CNN training/evaluation workflow
 - `src/utils/evaluation.py`: shared RGB metrics
 - `src/utils/plan_dataset_expansion.py`: preview-only 5,000-image planner
 - `src/utils/execute_dataset_expansion.py`: approved expansion executor

@@ -5,7 +5,7 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:800
 export async function fetchModels(signal?: AbortSignal): Promise<ModelsResponse> {
   const response = await fetch(`${API_BASE_URL}/api/models`, { signal })
   if (!response.ok) {
-    throw new Error('The model journal could not be reached.')
+    throw new Error('The model service could not be reached.')
   }
   return response.json()
 }
