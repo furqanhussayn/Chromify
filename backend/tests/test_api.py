@@ -59,7 +59,8 @@ def test_models_endpoint_includes_huzaifa_mobilenetv2() -> None:
         model for model in response.json()["models"] if model["id"] == "mobilenetv2-huzaifa"
     )
     assert model["family"] == "MobileNetV2"
-    assert model["experimental"] is True
+    assert model["name"] == "Huzaifa's MobileNetV2"
+    assert model["experimental"] is False
     if not MODEL_SPECS["mobilenetv2-huzaifa"]["checkpoint"].is_file():
         assert model["status"] == "unavailable"
         assert model["unavailable_reason"] == "Checkpoint not found."
@@ -71,7 +72,7 @@ def test_mobilenetv2_loader_rejects_wrong_architecture(monkeypatch, tmp_path) ->
         "load",
         lambda *args, **kwargs: {"model_config": {"architecture": "wrong"}},
     )
-    with pytest.raises(ValueError, match="does not match MobileNetV2"):
+    with pytest.raises(ValueError, match="Invalid MobileNetV2 checkpoint architecture"):
         predictors.load_mobilenetv2(tmp_path / "best.pt")
 
 

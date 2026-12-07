@@ -85,19 +85,16 @@ def load_unet(path: Path) -> Predictor:
 
 def load_mobilenetv2(path: Path) -> Predictor:
     payload = torch.load(path, map_location="cpu", weights_only=True)
-    if not isinstance(payload, dict):
+    if not isinstance(payload, dict) or not isinstance(payload.get("model_config"), dict):
         raise ValueError("Invalid MobileNetV2 checkpoint structure.")
-    model_config = payload.get("model_config")
-    if (
-        not isinstance(model_config, dict)
-        or model_config.get("architecture") != "mobilenet_v2_skip_decoder_v1"
-    ):
-        raise ValueError("Checkpoint architecture does not match MobileNetV2 colorizer.")
+    if payload["model_config"].get("architecture") != "mobilenet_v2_skip_decoder_v1":
+        raise ValueError("Invalid MobileNetV2 checkpoint architecture.")
     state_dict = payload.get("model_state_dict")
     if not isinstance(state_dict, dict):
         raise ValueError("Invalid MobileNetV2 checkpoint weights.")
+
     from src.models.mobilenetv2_huzaifa import MobileNetV2Colorizer
 
-    model = MobileNetV2Colorizer()
+    model = MobileNetV2Colorizer(pretrained=False)
     model.load_state_dict(state_dict, strict=True)
     return TorchPredictor(model)
