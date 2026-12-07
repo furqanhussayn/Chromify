@@ -47,7 +47,8 @@ are rejected. The checkpoint contains model/optimizer state, selected epoch,
 validation L1, architecture version, arguments, split/annotation/source hashes,
 Git revision and library versions. The best checkpoint is restored and its
 validation loss checked after training. This workflow starts new experiments;
-it does not implement resume. Keep all generated files local.
+it does not implement resume. Keep new experiment outputs local; only the
+verified final checkpoint described in the model README is submitted.
 
 `--output-root PATH` can place checkpoints on a drive with adequate space;
 the evaluator accepts the same flag for its result root. For example, use
@@ -92,7 +93,9 @@ python -m src.training.mobilenetv2_huzaifa.train --data-dir D:/Chromify-Huzaifa/
 That run name already exists; use a new name to reproduce. The frozen checkpoint
 was evaluated once on each full split with the evaluator above, adding
 `--data-dir D:/Chromify-Huzaifa/data --output-root D:/Chromify-Huzaifa/results`
-and using `--run-name mobilenet-final-20261206`. Results remain local-only.
+and using `--run-name mobilenet-final-20261206`. Original result files remain
+local; their exact aggregate metrics and provenance are preserved in
+`src/models/mobilenetv2_huzaifa/submission.json`.
 
 ## Verify offline
 
@@ -107,5 +110,11 @@ shared metric/panel integration. Fixtures use temporary directories. Where
 the host restricts its system temporary folder, point TEMP and TMP to a
 writable local scratch directory before running tests.
 
-Only the two assigned model/training directories should be staged. Never use
-`git add .`; never commit data, manifests, checkpoints, metrics or images.
+For this submission, stage only the required MobileNetV2 files, the narrow
+checkpoint exception in `.gitignore`, and its backend registry entry. The
+submitted checkpoint is
+`checkpoints/mobilenetv2_huzaifa/mobilenet-imagenet-20261206/best.pt`.
+Never use `git add .` or force-add checkpoint directories; data, manifests,
+unrelated checkpoints and generated images remain excluded. See the
+[model README](../../models/mobilenetv2_huzaifa/README.md) for portable inference
+and the exact original training configuration.
