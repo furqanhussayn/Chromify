@@ -8,6 +8,8 @@ from pathlib import Path
 from typing import Callable, Dict, Optional
 
 from backend.app.predictors import Predictor, load_autoencoder, load_cnn, load_random_forest, load_unet
+from src.models.mobilenetv2_huzaifa.inference import CHECKPOINT_PATH as MOBILENET_CHECKPOINT
+from src.models.mobilenetv2_huzaifa.inference import load_predictor as load_mobilenetv2
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,6 +17,17 @@ CHECKPOINTS = ROOT / "checkpoints"
 
 
 MODEL_SPECS = {
+    "mobilenetv2-huzaifa": {
+        "id": "mobilenetv2-huzaifa",
+        "name": "Huzaifa's MobileNetV2",
+        "description": "ImageNet-pretrained portrait colorization with a skip-connected decoder; colors can be muted.",
+        "family": "MobileNetV2",
+        "status": "available",
+        "experimental": False,
+        "default": False,
+        "checkpoint": MOBILENET_CHECKPOINT,
+        "loader": load_mobilenetv2,
+    },
     "random-forest": {
         "id": "random-forest",
         "name": "Random Forest",

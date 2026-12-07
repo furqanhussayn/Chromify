@@ -1,0 +1,148 @@
+{
+  "run_name": "mobilenet-imagenet-20261206",
+  "checkpoint": {
+    "path": "checkpoints/mobilenetv2_huzaifa/mobilenet-imagenet-20261206/best.pt",
+    "bytes": 50072359,
+    "sha256": "6209a9ba24f79d6a56697c3afcf955f07d82b04a97f4476252a4509e03e91fbf",
+    "architecture": "mobilenet_v2_skip_decoder_v1",
+    "parameters": 4142610,
+    "recovered_original": true
+  },
+  "training": {
+    "run_name": "mobilenet-imagenet-20261206",
+    "epochs": 10,
+    "patience": 3,
+    "batch_size": 16,
+    "lr": 0.0003,
+    "seed": 42,
+    "device": "cpu",
+    "pretrained": true,
+    "horizontal_flip": false
+  },
+  "summary": {
+    "best_epoch": 3,
+    "validation_l1": 0.06142201209068298,
+    "epochs_completed": 6,
+    "seconds": 6626.893997600069,
+    "checkpoint_sha256": "6209a9ba24f79d6a56697c3afcf955f07d82b04a97f4476252a4509e03e91fbf"
+  },
+  "original_environment": {
+    "torch": "2.7.1+cpu",
+    "torchvision": "0.22.1+cpu"
+  },
+  "training_git_revision": "ebffcbbc6be2281d8cfcce6c4d8b78c6e8a11c52",
+  "split_counts": {
+    "train": 4000,
+    "val": 500,
+    "test": 500
+  },
+  "split_sha256": {
+    "train": "1d13a026e301c13f51228b921e6a2f35ffdde6c4aa78501b4f75b453bf5c6b2e",
+    "val": "ea3727e379586e938b2e92aa9a789dfa0b0527026b51d0c8ac3269c294f37164",
+    "test": "d8c50b825df7ac608c94abf0d98abe737b8e705c43440b074733e7eb9fb71c37"
+  },
+  "identity_sha256": "755d873e9832fb4439308296d2f83c95fc75150bc252422f602994e5bd1afd20",
+  "source_sha256": {
+    "src/training/mobilenetv2_huzaifa/train.py": "f233407b144b785b4e05844bf439735593e119c1f470f20c3263d631399d62f2",
+    "src/training/mobilenetv2_huzaifa/common.py": "9be05131211be8483232d19c89c71c42a21546d4257af1b9a66938bf9513a224",
+    "src/models/mobilenetv2_huzaifa/mobilenetv2.py": "c3053a1c729cda81ede97be22dcd94455bca1a2309a722d4e632a4a4f892e16a",
+    "src/dataset.py": "f6fbc730e4840b3378bf7b84b657752b24bb4cd80d1bddcb33c3027418f88da2",
+    "src/preprocessing/image_utils.py": "3392e3b678c6ba16b28b1ab1f192bf27bb2c8a69b26d6a83afb680037dd9b1a7",
+    "src/utils/evaluation.py": "f54955b8cdd8db859da2e47534543b68e149a200c56ec57b4698ff851a029fa4",
+    "config.py": "105e7b360b4a68ff1a4cde845be104e5235ad670e5b0e9b2084244a68f247af7"
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_l1": 0.0753787018507719,
+      "val_l1": 0.06384171986579895
+    },
+    {
+      "epoch": 2,
+      "train_l1": 0.06242339301109314,
+      "val_l1": 0.06339010351896286
+    },
+    {
+      "epoch": 3,
+      "train_l1": 0.06077879026532173,
+      "val_l1": 0.06142201209068298
+    },
+    {
+      "epoch": 4,
+      "train_l1": 0.059085728257894515,
+      "val_l1": 0.06196015745401382
+    },
+    {
+      "epoch": 5,
+      "train_l1": 0.057702750757336614,
+      "val_l1": 0.06225195121765137
+    },
+    {
+      "epoch": 6,
+      "train_l1": 0.05597897492349148,
+      "val_l1": 0.06257792353630066
+    }
+  ],
+  "evaluation": {
+    "val": {
+      "source": "results/val/mobilenet-final-20261206/metrics.json",
+      "source_sha256": "573d988dc9965c9e5eff31994ae464a39c95e842344911c498500277d05127ab",
+      "images": 500,
+      "rgb": {
+        "mae": 0.03729910947009921,
+        "mse": 0.00422549432181404,
+        "psnr": 26.16916488989648,
+        "ssim": 0.9436152956485748
+      },
+      "chroma_prediction": {
+        "a_mean": 6.375139200045716,
+        "b_mean": 9.679049171430268,
+        "a_std": 6.03464787130162,
+        "b_std": 8.257059564047445,
+        "mean_chroma": 11.792298235951556,
+        "near_neutral_pct": 39.112392578125,
+        "high_chroma_over_40_pct": 0.0
+      },
+      "chroma_target": {
+        "a_mean": 7.26992360858467,
+        "b_mean": 9.860060517426446,
+        "a_std": 10.759027370304617,
+        "b_std": 14.589352097773569,
+        "mean_chroma": 16.884155780939935,
+        "near_neutral_pct": 25.478857421875,
+        "high_chroma_over_40_pct": 5.877109375
+      },
+      "ssim_implementation": "skimage.metrics.structural_similarity"
+    },
+    "test": {
+      "source": "results/test/mobilenet-final-20261206/metrics.json",
+      "source_sha256": "af900b9418a91fa8b425326f890bb304bc9b120cf88f20e47cdef57b0740f58e",
+      "images": 500,
+      "rgb": {
+        "mae": 0.03655311184749007,
+        "mse": 0.004170973904227139,
+        "psnr": 26.304405001628293,
+        "ssim": 0.9460531593561172
+      },
+      "chroma_prediction": {
+        "a_mean": 6.5386320644554745,
+        "b_mean": 10.013641245876611,
+        "a_std": 5.955984162079913,
+        "b_std": 8.14734277369146,
+        "mean_chroma": 12.15083064418947,
+        "near_neutral_pct": 36.163486328125,
+        "high_chroma_over_40_pct": 0.0
+      },
+      "chroma_target": {
+        "a_mean": 7.248331712008355,
+        "b_mean": 9.607849777110857,
+        "a_std": 10.80699239664877,
+        "b_std": 14.607590548938497,
+        "mean_chroma": 16.56801316642051,
+        "near_neutral_pct": 26.399169921875,
+        "high_chroma_over_40_pct": 5.8696875
+      },
+      "ssim_implementation": "skimage.metrics.structural_similarity"
+    }
+  }
+}

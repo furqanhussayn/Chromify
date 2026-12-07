@@ -55,3 +55,12 @@ venv/
 *.userosscache
 .DS_Store
 Thumbs.db
+
+# Submit only Huzaifa's verified final checkpoint; all other runs stay local.
+!/checkpoints/
+/checkpoints/*
+!/checkpoints/mobilenetv2_huzaifa/
+/checkpoints/mobilenetv2_huzaifa/*
+!/checkpoints/mobilenetv2_huzaifa/mobilenet-imagenet-20261206/
+/checkpoints/mobilenetv2_huzaifa/mobilenet-imagenet-20261206/*
+!/checkpoints/mobilenetv2_huzaifa/mobilenet-imagenet-20261206/best.pt
