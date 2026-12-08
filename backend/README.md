@@ -7,36 +7,20 @@ replaced when a different model is selected so duplicate model copies are avoide
 
 ## Install
 
-The existing Python environment already has NumPy, OpenCV, Pillow, scikit-learn,
-and PyTorch. Install only the backend packages:
-
-```powershell
-python -m pip install fastapi==0.128.1 uvicorn==0.55.0 python-multipart==0.0.34
-```
-
-Huzaifa's MobileNetV2 model also requires `torchvision`, which is listed in the
-root `requirements.txt`. If the model appears unavailable, install a
-`torchvision` release compatible with the active PyTorch installation:
-
-```powershell
-python -m pip install torchvision
-```
-
-For tests:
-
-```powershell
-python -m pip install pytest httpx
-```
-
-Do not upgrade or replace PyTorch or the existing ML dependencies.
+The backend launcher creates an isolated Python 3.11 environment and installs
+the root `requirements.txt` on first run. Python 3.11 must be available through
+the Windows Python Launcher (`py`).
 
 ## Run
 
-From the repository root:
+From the `frontend` directory, run this single command:
 
 ```powershell
-python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+npm.cmd run backend
 ```
+
+The launcher reuses its environment on later runs and starts Uvicorn at
+`http://127.0.0.1:8000`.
 
 API endpoints:
 

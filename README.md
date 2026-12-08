@@ -45,45 +45,30 @@ place `best.pt` at
 
 ## Run the playground locally
 
-The backend uses the project's existing Python ML packages and runs inference
-on CPU. Start it and the frontend in separate terminals.
+The backend runs inference on CPU. Start it and the frontend in separate
+terminals.
 
-### 1. Install backend dependencies
+### 1. Start the backend
 
-For an existing environment that already has the project ML dependencies,
-install only the backend packages:
-
-```powershell
-python -m pip install fastapi==0.128.1 uvicorn==0.55.0 python-multipart==0.0.34
-```
-
-This avoids replacing existing PyTorch packages. `requirements.txt` lists the
-broader ML and backend dependencies for a fresh environment. In a new,
-isolated environment, first select a Python/PyTorch combination compatible
-with your system, then install the requirements:
+From the `frontend` directory, run:
 
 ```powershell
-python -m pip install -r requirements.txt
+npm.cmd run backend
 ```
 
-### 2. Start the backend
+On first run, this creates an isolated Python 3.11 environment and installs the
+project requirements automatically. Later runs reuse that environment. Keep
+this terminal open while using the backend; it listens at
+`http://127.0.0.1:8000`.
 
-From the repository root:
+### 2. Start the frontend
 
-```powershell
-python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
-```
-
-The API listens locally at `http://127.0.0.1:8000`.
-
-### 3. Start the frontend
-
-In another terminal:
+In another terminal, from the `frontend` directory:
 
 ```powershell
 cd frontend
-npm install
-npm run dev
+npm.cmd install
+npm.cmd run dev
 ```
 
 Open `http://127.0.0.1:5173/`. The frontend defaults to the backend URL above.
@@ -145,7 +130,7 @@ Frontend checks:
 ```powershell
 cd frontend
 npm run lint
-npm run build
+npm.cmd run build
 ```
 
 ## Project layout

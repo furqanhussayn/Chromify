@@ -7,7 +7,7 @@ Playground interface.
 
 ```powershell
 cd frontend
-npm install
+npm.cmd install
 ```
 
 ## Environment
@@ -20,17 +20,16 @@ VITE_API_BASE_URL=http://127.0.0.1:8000
 
 ## Run
 
-Start the backend from the repository root:
+From the `frontend` directory, start the backend:
 
 ```powershell
-python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+npm.cmd run backend
 ```
 
 Start the frontend:
 
 ```powershell
-cd frontend
-npm run dev
+npm.cmd run dev
 ```
 
 Open `http://127.0.0.1:5173/`.
@@ -38,6 +37,6 @@ Open `http://127.0.0.1:5173/`.
 ## Checks
 
 ```powershell
-npm run build
-npm run lint
+npm.cmd run build
+npm.cmd run lint
 ```
