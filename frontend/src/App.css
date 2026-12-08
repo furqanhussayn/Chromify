@@ -705,6 +705,81 @@
   line-height: 1.5;
 }
 
+.benchmark-panel {
+  margin: 28px 0 30px;
+  padding: 24px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.benchmark-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.benchmark-heading .eyebrow {
+  margin-bottom: 5px;
+}
+
+.benchmark-heading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.benchmark-sample {
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.benchmark-table-wrap {
+  overflow-x: auto;
+  margin-top: 16px;
+}
+
+.benchmark-table {
+  width: 100%;
+  min-width: 500px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.benchmark-table th,
+.benchmark-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 13px;
+}
+
+.benchmark-table thead th {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.benchmark-table tbody th {
+  font-weight: 650;
+}
+
+.benchmark-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.benchmark-note {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
 .site-footer {
   display: flex;
   justify-content: space-between;
@@ -856,6 +931,15 @@
     grid-template-columns: 1fr;
     gap: 10px;
     padding: 17px;
+  }
+
+  .benchmark-panel {
+    padding: 17px;
+  }
+
+  .benchmark-table th,
+  .benchmark-table td {
+    padding: 10px;
   }
 
   .site-footer {

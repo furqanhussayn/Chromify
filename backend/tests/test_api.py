@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from backend.app.main import app, registry
 import backend.app.predictors as predictors
+import backend.app.registry as registry_module
 from backend.app.registry import MODEL_SPECS
 
 
@@ -59,11 +60,30 @@ def test_models_endpoint_includes_huzaifa_mobilenetv2() -> None:
         model for model in response.json()["models"] if model["id"] == "mobilenetv2-huzaifa"
     )
     assert model["family"] == "MobileNetV2"
-    assert model["name"] == "Huzaifa's MobileNetV2"
+    assert model["name"] == "MobileNetV2"
     assert model["experimental"] is False
+    autoencoder = next(
+        model for model in response.json()["models"] if model["id"] == "autoencoder-yasir"
+    )
+    assert autoencoder["name"] == "Autoencoder"
     if not MODEL_SPECS["mobilenetv2-huzaifa"]["checkpoint"].is_file():
         assert model["status"] == "unavailable"
         assert model["unavailable_reason"] == "Checkpoint not found."
+
+
+def test_huzaifa_model_is_unavailable_without_torchvision(monkeypatch, tmp_path) -> None:
+    checkpoint = tmp_path / "best.pt"
+    checkpoint.touch()
+    monkeypatch.setitem(
+        MODEL_SPECS["mobilenetv2-huzaifa"], "checkpoint", checkpoint
+    )
+    monkeypatch.setattr(registry_module, "find_spec", lambda name: None)
+
+    model = next(
+        model for model in registry.list_models() if model["id"] == "mobilenetv2-huzaifa"
+    )
+    assert model["status"] == "unavailable"
+    assert model["unavailable_reason"] == "Required dependency 'torchvision' is not installed."
 
 
 def test_mobilenetv2_loader_rejects_wrong_architecture(monkeypatch, tmp_path) -> None:

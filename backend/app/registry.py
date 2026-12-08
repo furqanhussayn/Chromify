@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gc
+from importlib.util import find_spec
 import threading
 from pathlib import Path
 from typing import Callable, Dict, Optional
@@ -24,7 +25,7 @@ CHECKPOINTS = ROOT / "checkpoints"
 MODEL_SPECS = {
     "mobilenetv2-huzaifa": {
         "id": "mobilenetv2-huzaifa",
-        "name": "Huzaifa's MobileNetV2",
+        "name": "MobileNetV2",
         "description": "ImageNet-pretrained portrait colorization with a skip-connected decoder; colors can be muted.",
         "family": "MobileNetV2",
         "status": "available",
@@ -79,7 +80,7 @@ MODEL_SPECS = {
     },
     "autoencoder-yasir": {
         "id": "autoencoder-yasir",
-        "name": "Yasir's Autoencoder",
+        "name": "Autoencoder",
         "description": "Convolutional portrait colorization trained on 5,000 CelebA images.",
         "family": "Autoencoder",
         "status": "available",
@@ -106,6 +107,9 @@ class ModelRegistry:
             if not checkpoint_exists:
                 status = "unavailable"
                 reason = "Checkpoint not found."
+            elif model_id == "mobilenetv2-huzaifa" and find_spec("torchvision") is None:
+                status = "unavailable"
+                reason = "Required dependency 'torchvision' is not installed."
             elif model_id in self._load_errors:
                 status = "unavailable"
                 reason = self._load_errors[model_id]

@@ -134,6 +134,7 @@ function App() {
         <nav aria-label="Primary navigation">
           <a href="#playground">Playground</a>
           <a href="#about">About</a>
+          <a href="#benchmarks">Benchmarks</a>
         </nav>
       </header>
 
@@ -212,6 +213,72 @@ function App() {
             Grayscale images do not contain enough information to recover their
             original colors with certainty. CHROMIFY produces an interpretation,
             not a historical record.
+          </p>
+        </section>
+
+        <section id="benchmarks" className="benchmark-panel" aria-labelledby="benchmarks-title">
+          <div className="benchmark-heading">
+            <div>
+              <p className="eyebrow">Model benchmarks</p>
+              <h2 id="benchmarks-title">500-image validation comparison</h2>
+            </div>
+            <span className="benchmark-sample">Shared validation set</span>
+          </div>
+          <div className="benchmark-table-wrap">
+            <table className="benchmark-table">
+              <thead>
+                <tr>
+                  <th scope="col">Model</th>
+                  <th scope="col">RGB MAE ↓</th>
+                  <th scope="col">PSNR ↑</th>
+                  <th scope="col">SSIM ↑</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Random Forest</th>
+                  <td>0.0429</td>
+                  <td>24.93 dB</td>
+                  <td>0.9198</td>
+                </tr>
+                <tr>
+                  <th scope="row">CNN</th>
+                  <td>0.0431</td>
+                  <td>24.91 dB</td>
+                  <td>0.9330</td>
+                </tr>
+                <tr>
+                  <th scope="row">U-Net</th>
+                  <td>0.0379</td>
+                  <td>26.04 dB</td>
+                  <td>0.9434</td>
+                </tr>
+                <tr>
+                  <th scope="row">Weighted U-Net</th>
+                  <td>0.0381</td>
+                  <td>26.02 dB</td>
+                  <td>0.9385</td>
+                </tr>
+                <tr>
+                  <th scope="row">MobileNetV2</th>
+                  <td>0.0373</td>
+                  <td>26.17 dB</td>
+                  <td>0.9450</td>
+                </tr>
+                <tr>
+                  <th scope="row">Autoencoder</th>
+                  <td>0.0409</td>
+                  <td>25.31 dB</td>
+                  <td>0.9335</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="benchmark-note">
+            Metrics are mean RGB scores on the same 500 validation portraits. Lower MAE is
+            better; higher PSNR and SSIM are better. MobileNetV2 and Autoencoder checkpoint
+            split fingerprints differ from this validation split, so those rows are
+            diagnostic and may include training overlap.
           </p>
         </section>
       </main>

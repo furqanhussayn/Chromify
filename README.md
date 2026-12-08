@@ -90,7 +90,7 @@ Open `http://127.0.0.1:5173/`. The frontend defaults to the backend URL above.
 To change it, copy `frontend/.env.example` to `frontend/.env` and set
 `VITE_API_BASE_URL` to the backend's base URL.
 
-Choose **Yasir's Autoencoder**, confirm a crop, and click **Chromify this image**.
+Choose **Autoencoder**, confirm a crop, and click **Chromify this image**.
 The playground selects an available model if its usual default checkpoint is
 missing. A fresh checkout can run the autoencoder with the bundled weights and
 the standard application dependencies.
